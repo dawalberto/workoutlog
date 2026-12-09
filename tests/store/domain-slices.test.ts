@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAppStore } from '../../src/store/appStore';
 import type { BackupImportSummary } from '../../src/utils/backup';
+import { completedExerciseMeasurement } from '../../src/utils/exerciseDuration';
 import {
   selectActiveRoutine,
   selectInProgressRoutine,
@@ -258,6 +259,59 @@ describe('workout store slice', () => {
     expect(store.getState().activeSessions[routine.id].exerciseTimings?.['routine-1-exercise']).toMatchObject({
       startedAt: 100000, completedAt: 150000, restSeconds: 90,
     });
+  });
+
+  function makeTwoExercises() {
+    const routine = createRoutine('routine-1');
+    const first = routine.exercises[0];
+    first.sets.push({ id: 'a2', setNumber: 2, reps: 8, weight: 40, restSeconds: 30 });
+    const second = { id: 'b', name: 'Remo', sets: [
+      { id: 'b1', setNumber: 1, reps: 8, weight: 20, restSeconds: 30 },
+      { id: 'b2', setNumber: 2, reps: 8, weight: 20, restSeconds: 30 },
+    ] };
+    routine.exercises.push(second);
+    return { routine, first, second };
+  }
+
+  it('omits an interleaved duration but retains all completed sets and the uninterrupted duration', () => {
+    vi.useFakeTimers();
+    const { routine, first, second } = makeTwoExercises();
+    const store = createAppStore({ routines: [routine] });
+    const check = (setId: string, seconds: number) => {
+      vi.setSystemTime(seconds * 1000);
+      store.getState().toggleSetComplete(routine.id, setId);
+    };
+    check('routine-1-set', 100);
+    check('b1', 140);
+    check('b2', 180);
+    check('a2', 220);
+    const session = store.getState().activeSessions[routine.id];
+    expect(session.completedSetIds).toEqual(['routine-1-set', 'b1', 'b2', 'a2']);
+    expect(completedExerciseMeasurement(first, session)).toBeUndefined();
+    expect(completedExerciseMeasurement(second, session)?.durationSeconds).toBe(70);
+  });
+
+  it('keeps sequential measurements and does not invalidate a different exercise when undoing a check', () => {
+    vi.useFakeTimers();
+    const { routine, first, second } = makeTwoExercises();
+    const store = createAppStore({ routines: [routine] });
+    const check = (setId: string, seconds: number) => {
+      vi.setSystemTime(seconds * 1000);
+      store.getState().toggleSetComplete(routine.id, setId);
+    };
+    check('routine-1-set', 100);
+    check('a2', 130);
+    check('b1', 150);
+    check('b2', 180);
+    const session = () => store.getState().activeSessions[routine.id];
+    expect(completedExerciseMeasurement(first, session())?.durationSeconds).toBe(60);
+    expect(completedExerciseMeasurement(second, session())?.durationSeconds).toBe(60);
+    check('b2', 185);
+    check('a2', 190);
+    expect(session().exerciseTimings?.[second.id]?.startedAt).toBe(150_000);
+    check('a2', 200);
+    check('b2', 230);
+    expect(completedExerciseMeasurement(second, session())).toBeUndefined();
   });
 
   it('does not invent a start for a partially completed legacy session', () => {
