@@ -5,6 +5,7 @@ import type { Routine } from '../src/types';
 import type { AppState } from '../src/store/appStore';
 import { RoutineView } from '../src/components/RoutineView';
 import { appStore } from '../src/store/appStore';
+import { exerciseDurationConfiguration } from '../src/utils/exerciseDuration';
 import {
   resetAppStore,
   seedAppStore,
@@ -65,6 +66,32 @@ describe('RoutineView characterization', () => {
   it('preserves edit mode markup', () => {
     expect(renderToStaticMarkup(<RoutineView />))
       .toMatchSnapshot('routine-edit');
+  });
+
+  it('shows where each displayed estimate came from', () => {
+    const press = routine.exercises[0];
+    seedAppStore({
+      workoutHistory: Array.from({ length: 3 }, (_, index) => ({
+        id: `workout-${index}`, completedAt: '2026-01-03T00:00:00.000Z',
+        routineId: routine.id, routineName: routine.name,
+        startTime: 0, endTime: 180_000, durationSeconds: 180,
+        completedSetsCount: 2, totalSetsCount: 4, completionPercentage: 50,
+        exercisesSummary: [{
+          name: press.name, totalSets: 2, completedSets: 2,
+          durationMeasurement: {
+            exerciseId: press.id,
+            configuration: exerciseDurationConfiguration(press),
+            durationSeconds: 180,
+          },
+        }],
+      })),
+    });
+
+    const html = renderToStaticMarkup(<RoutineView />);
+    expect(html).toContain('Historial, series y descansos');
+    expect(html).toContain('Según tu historial');
+    expect(html).toContain('Según series y descansos');
+    expect(html).toContain('~3m 32s');
   });
 
   it('preserves active-workout markup with partial progress', () => {

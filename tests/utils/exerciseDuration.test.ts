@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Exercise } from '../../src/types';
+import type { Exercise, Routine } from '../../src/types';
 import { averageExerciseDuration, completedExerciseMeasurement, exerciseDurationConfiguration } from '../../src/utils/exerciseDuration';
+import { getExerciseDurationEstimate, getRoutineDurationEstimate } from '../../src/utils/timeCalculations';
 
 const exercise: Exercise = {
   id: 'exercise-1', name: 'Sentadilla', sets: [
@@ -50,5 +51,43 @@ describe('completed exercise measurements', () => {
     expect(completedExerciseMeasurement(exercise, { ...session, completedSetIds: ['set-1'] })).toBeUndefined();
     expect(completedExerciseMeasurement({ ...exercise, sets: exercise.sets.slice(0, 1) }, session)).toBeUndefined();
     expect(completedExerciseMeasurement(exercise, undefined)).toBeUndefined();
+  });
+});
+
+describe('duration estimates', () => {
+  const routine: Routine = {
+    id: 'routine-1', name: 'Pierna', exercises: [exercise], createdAt: '', updatedAt: '',
+  };
+  const history = [measurement(60), measurement(90), measurement(120)];
+
+  it('adds only the missing first set work to measured history', () => {
+    expect(getExerciseDurationEstimate(exercise, routine.id, history)).toEqual({ seconds: 130, source: 'history' });
+    // The fallback already counts the first set, so it must not add another 40 seconds.
+    expect(getExerciseDurationEstimate(exercise, routine.id, history.slice(0, 2))).toEqual({ seconds: 222, source: 'formula' });
+  });
+
+  it('estimates activity for single-set exercises where the history only measured rest', () => {
+    const single = { ...exercise, sets: [exercise.sets[0]] };
+    const records = Array.from({ length: 3 }, () => ({
+      ...measurement(60), configuration: exerciseDurationConfiguration(single),
+    }));
+    expect(getExerciseDurationEstimate(single, routine.id, records)).toEqual({ seconds: 100, source: 'history' });
+  });
+
+  it('uses the existing active-time fallback when the first set has nonnumeric reps', () => {
+    const repRange = { ...exercise, sets: [{ ...exercise.sets[0], reps: '8-12' }] };
+    const records = Array.from({ length: 3 }, () => ({
+      ...measurement(60), configuration: exerciseDurationConfiguration(repRange),
+    }));
+    expect(getExerciseDurationEstimate(repRange, routine.id, records)).toEqual({ seconds: 80, source: 'history' });
+    expect(getExerciseDurationEstimate(repRange, routine.id)).toEqual({ seconds: 80, source: 'formula' });
+  });
+
+  it('exposes historical, fallback and mixed routine estimates and includes transitions', () => {
+    expect(getRoutineDurationEstimate(routine, history)).toEqual({ seconds: 130, source: 'history' });
+    expect(getRoutineDurationEstimate(routine)).toEqual({ seconds: 222, source: 'formula' });
+    const extra = { ...exercise, id: 'another-exercise', sets: [exercise.sets[1]] };
+    expect(getRoutineDurationEstimate({ ...routine, exercises: [exercise, extra] }, history))
+      .toEqual({ seconds: 312, source: 'mixed' });
   });
 });

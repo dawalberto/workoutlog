@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { useAppStore } from '../../store/appStore';
+import { appStore, useAppStore } from '../../store/appStore';
 import { selectActiveRoutine } from '../../store/selectors';
 import { getRoutineViewProgress } from '../../utils/routineView';
 import { initRestAudioContext } from '../../utils/audioBeep';
@@ -15,9 +15,6 @@ export function useRoutineExerciseList(viewState: RoutineExerciseListViewState) 
     routine ? state.activeSessions[routine.id] : undefined,
   );
   const subMode = useAppStore((state) => state.routineSubMode);
-  const startSession = useAppStore((state) => state.startSession);
-  const toggleSetComplete = useAppStore((state) => state.toggleSetComplete);
-  const startRestTimer = useAppStore((state) => state.startRestTimer);
   const progress = useMemo(
     () => routine ? getRoutineViewProgress(routine, session?.completedSetIds) : null,
     [routine, session?.completedSetIds],
@@ -30,41 +27,57 @@ export function useRoutineExerciseList(viewState: RoutineExerciseListViewState) 
     setNumber: number,
   ) => {
     if (!routine) return;
+    const exIndex = routine.exercises.findIndex((exercise) =>
+      exercise.sets.some((set) => set.id === setId),
+    );
+    const targetExercise = routine.exercises[exIndex];
+    if (!targetExercise) return;
+
+    const { activeSessions, startSession, toggleSetComplete, startRestTimer } = appStore.getState();
+    const currentSession = activeSessions[routine.id];
+    const wasCompleted = currentSession?.completedSetIds.includes(setId) ?? false;
     initRestAudioContext();
-    if (!session?.startTime) startSession(routine.id);
-    const wasCompleted = progress?.completedSetIds.has(setId) ?? false;
+    if (!currentSession?.startTime) startSession(routine.id);
     toggleSetComplete(routine.id, setId);
 
-    if (!wasCompleted) {
-      if (restSeconds > 0) {
-        startRestTimer({
-          routineId: routine.id,
-          initialSeconds: restSeconds,
-          targetEndTime: Date.now() + restSeconds * 1000,
-          exerciseName,
-          setNumber,
-          key: Date.now(),
-        });
+    if (wasCompleted) {
+      const { activeRestTimer, closeRestTimer } = appStore.getState();
+      // Legacy timers lack stable set identity; never cancel one based on an editable set number.
+      if (
+        activeRestTimer?.routineId === routine.id &&
+        activeRestTimer.exerciseId === targetExercise.id &&
+        activeRestTimer.setId === setId
+      ) {
+        closeRestTimer();
       }
+      return;
+    }
 
-      const exIndex = routine.exercises.findIndex((exercise) =>
-        exercise.sets.some((set) => set.id === setId),
-      );
-      if (exIndex !== -1) {
-        const targetExercise = routine.exercises[exIndex];
-        const willBeAllCompleted = targetExercise.sets.every(
-          (set) => set.id === setId || progress?.completedSetIds.has(set.id),
-        );
-        if (willBeAllCompleted) {
-          viewState.setCollapsedExerciseIds((previous) => {
-            const next = new Set(previous);
-            next.add(targetExercise.id);
-            const nextExercise = routine.exercises[exIndex + 1];
-            if (nextExercise) next.delete(nextExercise.id);
-            return next;
-          });
-        }
-      }
+    if (restSeconds > 0) {
+      const now = Date.now();
+      startRestTimer({
+        routineId: routine.id,
+        exerciseId: targetExercise.id,
+        setId,
+        initialSeconds: restSeconds,
+        targetEndTime: now + restSeconds * 1000,
+        exerciseName,
+        setNumber,
+        key: now,
+      });
+    }
+
+    const willBeAllCompleted = targetExercise.sets.every(
+      (set) => set.id === setId || currentSession?.completedSetIds.includes(set.id),
+    );
+    if (willBeAllCompleted) {
+      viewState.setCollapsedExerciseIds((previous) => {
+        const next = new Set(previous);
+        next.add(targetExercise.id);
+        const nextExercise = routine.exercises[exIndex + 1];
+        if (nextExercise) next.delete(nextExercise.id);
+        return next;
+      });
     }
   };
 
