@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   EXERCISE_IMAGE_LIBRARY,
@@ -17,6 +18,28 @@ describe('exercise image library', () => {
       expect(option.label).toBeTruthy();
     }
     expect(EXERCISE_IMAGE_LIBRARY.map((option) => option.value)).toContain('library:back-squat');
+  });
+
+  it('makes all 60 catalog additions available without replacing saved image keys', () => {
+    const catalog = readFileSync(new URL('../docs/exercise-image-catalog.md', import.meta.url), 'utf8');
+    const sections = catalog.split(/^## /m).slice(1);
+    expect(sections).toHaveLength(2);
+    const additions = sections.flatMap((section) => {
+      const slugs = [...section.matchAll(/^\d+\..+ \(`([a-z0-9-]+)`\)$/gm)].map((match) => match[1]);
+      expect(slugs).toHaveLength(30);
+      return slugs;
+    });
+    expect(new Set(additions).size).toBe(60);
+    const legacy = [
+      'back-squat', 'barbell-deadlift', 'cable-tricep-pushdown', 'calf-raises', 'clean-and-jerk',
+      'dumbbell-bicep-curls', 'dumbbell-lateral-raises', 'dumbbell-romanian-deadlift',
+      'dumbbell-shoulder-press', 'flat-bench-press', 'front-squat', 'glute-bridge', 'goblet-squat',
+      'lat-pulldown', 'leg-extension', 'leg-press', 'push-ups', 'seated-cable-row', 'seated-leg-curl',
+    ];
+    expect(additions.some((slug) => legacy.includes(slug))).toBe(false);
+    for (const slug of [...legacy, ...additions]) {
+      expect(resolveExerciseImageUrl(`library:${slug}`)).toBeTruthy();
+    }
   });
 
   it('sorts the library by Spanish label', () => {
