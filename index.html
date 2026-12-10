@@ -28,7 +28,7 @@
       .repnami-js #repnami-preboot { display: flex; }
     </style>
     <script>document.documentElement.classList.add('repnami-js');</script>
-    <noscript><style>#guia-repnami[hidden] { display: block; }</style></noscript>
+    <noscript><style>@layer repnami-no-script { #guia-repnami[hidden] { display: block !important; } }</style></noscript>
     
     <!-- Primary Title & Meta Description -->
     <title>RepNami: app de rutinas de gimnasio y registro de entrenamientos</title>
