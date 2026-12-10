@@ -33,6 +33,7 @@ export interface DataSlice {
   isStorageLoaded: boolean;
   isGuestTransferComplete: boolean;
   storageError: string | null;
+  storageHydrationFailed: boolean;
   activeScopeKey: string | null;
   hydratedScopeKey: string | null;
   importBackup: (data: BackupImportData, summary: BackupImportSummary) => void;
@@ -66,6 +67,7 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
   isStorageLoaded: false,
   isGuestTransferComplete: true,
   storageError: null,
+  storageHydrationFailed: false,
   activeScopeKey: null,
   hydratedScopeKey: null,
   importBackup: (data, summary) => {
