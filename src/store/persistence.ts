@@ -85,6 +85,7 @@ export function hydrateStorage(
     isStorageLoaded: false,
     isGuestTransferComplete: !ownerId || !transferGuestData,
     storageError: null,
+    storageHydrationFailed: false,
   });
 
   const loadStorage = async () => {
@@ -112,7 +113,9 @@ export function hydrateStorage(
   };
 
   void loadStorage().catch((error) => {
+    if (!isCurrent) return;
     console.error('[useStorageLifecycle] Error initializing storage:', error);
+    store.setState({ storageHydrationFailed: true });
   });
 
   return () => {

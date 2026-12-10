@@ -3,6 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Critical paint: shared by the static and React startup screens. -->
+    <style>
+      html { color-scheme: dark; }
+      html, body { margin: 0; background-color: #0d0d0d; color: #fff; }
+      .repnami-startup {
+        box-sizing: border-box; min-height: 100vh; min-height: 100dvh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 16px; padding: 16px; font-family: system-ui, sans-serif;
+      }
+      .repnami-startup-icon {
+        box-sizing: border-box; width: 64px; height: 64px; border-radius: 24px;
+        display: grid; place-items: center; color: #00ff87; background-color: #1c1c1e;
+        border: 1px solid rgb(255 255 255 / 10%); box-shadow: 0 0 30px rgb(0 255 135 / 25%);
+      }
+      .repnami-startup-icon svg { width: 32px; height: 32px; filter: drop-shadow(0 0 12px rgb(0 255 135 / 80%)); }
+      .repnami-startup-status {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 16px; font: 700 12px/16px system-ui, sans-serif; letter-spacing: .05em;
+        text-transform: uppercase; text-align: center; color: #a1a1aa;
+      }
+      .repnami-startup-dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background-color: #00ff87; }
+      #repnami-preboot, .repnami-js #repnami-public-intro { display: none; }
+      .repnami-js #repnami-preboot { display: flex; }
+    </style>
+    <script>document.documentElement.classList.add('repnami-js');</script>
+    <noscript><style>#guia-repnami[hidden] { display: block; }</style></noscript>
     
     <!-- Primary Title & Meta Description -->
     <title>RepNami: app de rutinas de gimnasio y registro de entrenamientos</title>
@@ -18,7 +44,7 @@
     <link rel="sitemap" type="application/xml" href="/workoutlog/sitemap.xml" />
 
     <!-- Mobile & PWA Meta -->
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#0d0d0d" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -82,7 +108,13 @@
   </head>
   <body class="bg-[#0D0D0D] text-white antialiased selection:bg-[#00FF87] selection:text-black">
     <div id="root">
-      <main lang="es" class="min-h-screen max-w-3xl mx-auto p-6 flex flex-col justify-center gap-4">
+      <div id="repnami-preboot" class="repnami-startup" role="status">
+        <div class="repnami-startup-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A6 6 0 0 1 11 3a6 6 0 0 1 1 7c1.4 0 2.8-1 3.5-2.5a7 7 0 0 1 3.5 6c0 4-2.5 7.5-7 7.5s-7-3-7-6.5c0-1 .3-2 .8-3 .5 1.6 1.4 2.7 2.7 3Z"/></svg>
+        </div>
+        <div class="repnami-startup-status"><span class="repnami-startup-dot" aria-hidden="true"></span><span>Iniciando RepNami...</span></div>
+      </div>
+      <main id="repnami-public-intro" lang="es" class="min-h-screen max-w-3xl mx-auto p-6 flex flex-col justify-center gap-4">
         <h1 class="text-3xl font-black">RepNami: tu registro de entrenamientos de gimnasio</h1>
         <p class="text-zinc-300">Organiza tus rutinas, registra series, repeticiones y pesos y consulta tu progreso. Gratis y con funcionamiento sin conexión después de la primera carga.</p>
         <a href="#guia-repnami" class="inline-flex items-center min-h-[48px] text-[#00FF87] underline">Consulta la guía en Ajustes</a>

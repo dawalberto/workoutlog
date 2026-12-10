@@ -295,7 +295,7 @@ describe('App shell composition', () => {
     expect(markup).not.toContain('Guest-only routine');
   });
 
-  it('does not gate guests on signed-in owner hydration', () => {
+  it('waits for guest storage without showing the signed-in loading message', () => {
     seedAppStore({
       isStorageLoaded: false,
       activeScopeKey: 'guest',
@@ -305,8 +305,8 @@ describe('App shell composition', () => {
 
     const markup = renderApp();
     expect(markup).not.toContain('Cargando datos...');
-    expect(markup).not.toContain('Iniciando RepNami...');
-    expect(markup).toContain('id="routine-list-page"');
+    expect(markup).toContain('Iniciando RepNami...');
+    expect(markup).not.toContain('id="routine-list-page"');
   });
 
   it('keeps resolved guest routines visible without the account loading message', () => {
