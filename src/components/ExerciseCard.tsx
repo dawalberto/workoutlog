@@ -21,6 +21,7 @@ import {
 import { 
   getSetTotalSeconds, 
   formatSecondsToTime,
+  getDurationEstimateSourceLabel,
 } from '../utils/timeCalculations';
 import { VideoPreview } from './VideoPreview';
 import { ExerciseThumbnail } from './ExerciseThumbnail';
@@ -64,7 +65,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
     isAllCompleted,
     isCollapsed,
     handleToggleCollapse,
-    totalExerciseSeconds,
+    durationEstimate,
     summaryText,
     handleUpdateSet,
     setDraftKey,
@@ -76,7 +77,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
     handleAddSet,
     handleDeleteSet,
   } = useExerciseCard(exerciseId, propIsCollapsed, onToggleCollapse);
-  if (!exercise) return null;
+  if (!exercise || !durationEstimate) return null;
 
   return (
     <div
@@ -198,7 +199,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
 
             {/* Estimated Duration Badge */}
             <div
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold shrink-0 border ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold min-w-0 border ${
                 isAllCompleted
                   ? 'bg-[#00FF87]/15 text-[#00FF87] border-[#00FF87]/30'
                   : 'bg-zinc-900 text-zinc-300 border-white/10'
@@ -206,7 +207,10 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
               title={t("Tiempo aproximado calculado")}
             >
               <Clock className="w-3.5 h-3.5 text-[#00FF87]" />
-              <span>~{formatSecondsToTime(totalExerciseSeconds)}</span>
+              <span className="shrink-0">~{formatSecondsToTime(durationEstimate.seconds)}</span>
+              <span className="text-[10px] font-sans font-medium text-zinc-400">
+                {getDurationEstimateSourceLabel(durationEstimate.source)}
+              </span>
             </div>
           </div>
 

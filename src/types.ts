@@ -117,6 +117,8 @@ export interface ActiveRestTimer {
   initialSeconds: number;
   targetEndTime: number; // End timestamp while the timer is running
   pausedRemainingMs?: number;
+  exerciseId?: string;
+  setId?: string;
   exerciseName?: string;
   setNumber?: number;
   key?: number;

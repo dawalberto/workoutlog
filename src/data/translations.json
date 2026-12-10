@@ -1,5 +1,8 @@
 {
   "en": {
+    "Según tu historial": "Based on your history",
+    "Historial, series y descansos": "History, sets and rest",
+    "Según series y descansos": "Based on sets and rest",
     "Copia de Seguridad &amp; Datos": "Backup & Data",
     "Exporta o restaura tus ejercicios y rutinas en formato JSON": "Export or restore your exercises and routines in JSON format",
     "Cerrar ventana": "Close window",
@@ -563,6 +566,9 @@
     "Acepta copias de RepNami y WorkoutLog con ejercicios, rutinas, RMs, historial o diario.": "Accepts RepNami and WorkoutLog backups with exercises, routines, RMs, history or diary."
   },
   "zh": {
+    "Según tu historial": "根据你的训练记录",
+    "Historial, series y descansos": "训练记录、组数和休息",
+    "Según series y descansos": "根据组数和休息",
     "Copia de Seguridad &amp; Datos": "备份与数据",
     "Exporta o restaura tus ejercicios y rutinas en formato JSON": "以 JSON 格式导出或恢复您的练习和例程",
     "Cerrar ventana": "关闭窗口",
@@ -1126,6 +1132,9 @@
     "Acepta copias de RepNami y WorkoutLog con ejercicios, rutinas, RMs, historial o diario.": "支持包含练习、训练计划、RM、历史记录或日记的 RepNami 和 WorkoutLog 备份。"
   },
   "hi": {
+    "Según tu historial": "आपके प्रशिक्षण इतिहास के आधार पर",
+    "Historial, series y descansos": "प्रशिक्षण इतिहास, सेट और आराम",
+    "Según series y descansos": "सेट और आराम के आधार पर",
     "Copia de Seguridad &amp; Datos": "बैकअप और डेटा",
     "Exporta o restaura tus ejercicios y rutinas en formato JSON": "अपने व्यायाम और दिनचर्या को JSON प्रारूप में निर्यात या पुनर्स्थापित करें",
     "Cerrar ventana": "विंडो बंद करें",
@@ -1689,6 +1698,9 @@
     "Acepta copias de RepNami y WorkoutLog con ejercicios, rutinas, RMs, historial o diario.": "व्यायाम, रूटीन, RM, इतिहास या डायरी वाले RepNami और WorkoutLog बैकअप स्वीकार करता है।"
   },
   "fr": {
+    "Según tu historial": "Selon ton historique",
+    "Historial, series y descansos": "Historique, séries et repos",
+    "Según series y descansos": "Selon les séries et le repos",
     "Copia de Seguridad &amp; Datos": "Sauvegarde et données",
     "Exporta o restaura tus ejercicios y rutinas en formato JSON": "Exportez ou restaurez vos exercices et routines au format JSON",
     "Cerrar ventana": "Fermer la fenêtre",
