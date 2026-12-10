@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { measurementsFromHistory } from '../../utils/exerciseDuration';
 import { useAppStore } from '../../store/appStore';
 import { selectActiveRoutine } from '../../store/selectors';
-import { getRoutineTotalSeconds } from '../../utils/timeCalculations';
+import { getRoutineDurationEstimate } from '../../utils/timeCalculations';
 import { getRoutineViewProgress } from '../../utils/routineView';
 
 export function useRoutineHeader() {
@@ -29,7 +29,7 @@ export function useRoutineHeader() {
   return {
     routine,
     session,
-    totalWorkoutSeconds: routine ? getRoutineTotalSeconds(routine, measurements) : 0,
+    durationEstimate: routine ? getRoutineDurationEstimate(routine, measurements) : null,
     allExercisesCompleted: progress?.allExercisesCompleted ?? false,
     onBack,
     onModeChange,

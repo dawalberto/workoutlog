@@ -5,7 +5,7 @@ import { selectActiveRoutine } from '../../store/selectors';
 import type { Exercise, WorkoutSet } from '../../types';
 import {
   formatExerciseSummary,
-  getExerciseTotalSeconds,
+  getExerciseDurationEstimate,
 } from '../../utils/timeCalculations';
 import { parseWeightInput } from '../../utils/weightInput';
 import { measurementsFromHistory } from '../../utils/exerciseDuration';
@@ -48,7 +48,7 @@ export function useExerciseCard(
   );
   const isCollapsed = propIsCollapsed !== undefined ? propIsCollapsed : localCollapsed;
   const handleToggleCollapse = onToggleCollapse ?? (() => setLocalCollapsed(!localCollapsed));
-  const totalExerciseSeconds = exercise ? getExerciseTotalSeconds(exercise, routine?.id, measurements) : 0;
+  const durationEstimate = exercise ? getExerciseDurationEstimate(exercise, routine?.id, measurements) : null;
   const summaryText = exercise ? formatExerciseSummary(exercise.sets) : '';
 
   const updateExercise = (updatedExercise: Exercise) => {
@@ -219,7 +219,7 @@ export function useExerciseCard(
     isAllCompleted,
     isCollapsed,
     handleToggleCollapse,
-    totalExerciseSeconds,
+    durationEstimate,
     summaryText,
     handleUpdateSet,
     setDraftKey,

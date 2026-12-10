@@ -16,7 +16,7 @@ import {
   Flame,
   Zap
 } from 'lucide-react';
-import { getRoutineTotalSeconds, formatSecondsToTime } from '../utils/timeCalculations';
+import { getRoutineDurationEstimate, getDurationEstimateSourceLabel, formatSecondsToTime } from '../utils/timeCalculations';
 import { useRoutineList } from '../hooks/routine/useRoutineList';
 import { ExerciseThumbnail } from './ExerciseThumbnail';
 
@@ -125,7 +125,7 @@ export const RoutineList: React.FC = () => {
             {/* Bento Grid Routine Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
               {routines.map((routine) => {
-                const totalSeconds = getRoutineTotalSeconds(routine, measurements);
+                const durationEstimate = getRoutineDurationEstimate(routine, measurements);
                 const exerciseCount = routine.exercises.length;
                 const totalSets = routine.exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
                 const session = activeSessions[routine.id];
@@ -181,11 +181,16 @@ export const RoutineList: React.FC = () => {
 
                         {/* Estimated Time Badge */}
                         <div
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/10 text-white text-xs font-mono font-bold shrink-0 shadow-inner"
+                          className="flex flex-col items-end gap-0.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/10 text-right text-white shrink-0 max-w-[42%] shadow-inner"
                           title={t("Tiempo estimado total")}
                         >
-                          <Clock className="w-3.5 h-3.5 text-[#00FF87]" />
-                          <span>~{formatSecondsToTime(totalSeconds)}</span>
+                          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold">
+                            <Clock className="w-3.5 h-3.5 text-[#00FF87]" />
+                            ~{formatSecondsToTime(durationEstimate.seconds)}
+                          </span>
+                          <span className="text-[10px] leading-tight text-zinc-400">
+                            {getDurationEstimateSourceLabel(durationEstimate.source)}
+                          </span>
                         </div>
                       </div>
 

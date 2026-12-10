@@ -1,4 +1,4 @@
-import { displayedWeightUnit } from './i18n';
+import { displayedWeightUnit, t } from './i18n';
 import { Exercise, Routine, WorkoutSet } from '../types';
 import { averageExerciseDuration, type ExerciseDurationMeasurement } from './exerciseDuration';
 
@@ -21,28 +21,43 @@ export function getSetTotalSeconds(set: WorkoutSet): number {
   return activeTime + restTime;
 }
 
-/**
- * Calculates estimated total duration for an exercise including all its sets and rests.
- */
-export function getExerciseTotalSeconds(exercise: Exercise, routineId?: string, measurements: readonly ExerciseDurationMeasurement[] = []): number {
-  if (routineId) {
-    const average = averageExerciseDuration(routineId, exercise, measurements);
-    if (average !== null) return average;
-  }
-  if (!exercise.sets || exercise.sets.length === 0) return 0;
-  return exercise.sets.reduce((sum, set) => sum + getSetTotalSeconds(set), 0);
+export interface DurationEstimate {
+  seconds: number;
+  source: 'history' | 'formula' | 'mixed';
 }
 
-/**
- * Calculates estimated total duration for the entire routine in seconds.
- * Includes a modest 60s transition buffer between different exercises.
- */
-export function getRoutineTotalSeconds(routine: Routine, measurements: readonly ExerciseDurationMeasurement[] = []): number {
-  if (!routine.exercises || routine.exercises.length === 0) return 0;
-  
-  const exercisesTotal = routine.exercises.reduce((sum, ex) => sum + getExerciseTotalSeconds(ex, routine.id, measurements), 0);
-  const transitionTime = Math.max(0, (routine.exercises.length - 1) * 60);
-  return exercisesTotal + transitionTime;
+/** Estimate the full exercise without asking the athlete to start a timer. */
+export function getExerciseDurationEstimate(exercise: Exercise, routineId?: string, measurements: readonly ExerciseDurationMeasurement[] = []): DurationEstimate {
+  const firstSet = exercise.sets[0];
+  if (!firstSet) return { seconds: 0, source: 'formula' };
+
+  const average = routineId ? averageExerciseDuration(routineId, exercise, measurements) : null;
+  if (average !== null) {
+    // Stored timings start when the first set is checked off, not when it starts.
+    return { seconds: average + getSetActiveTimeSeconds(firstSet.reps), source: 'history' };
+  }
+
+  return { seconds: exercise.sets.reduce((sum, set) => sum + getSetTotalSeconds(set), 0), source: 'formula' };
+}
+
+/** Sum exercise estimates and allow 60 seconds between exercises. */
+export function getRoutineDurationEstimate(routine: Routine, measurements: readonly ExerciseDurationMeasurement[] = []): DurationEstimate {
+  let seconds = Math.max(0, routine.exercises.length - 1) * 60;
+  let hasHistory = false;
+  let hasFormula = false;
+  for (const exercise of routine.exercises) {
+    const estimate = getExerciseDurationEstimate(exercise, routine.id, measurements);
+    seconds += estimate.seconds;
+    if (estimate.source === 'history') hasHistory = true;
+    if (estimate.source === 'formula' && estimate.seconds > 0) hasFormula = true;
+  }
+  return { seconds, source: hasHistory ? (hasFormula ? 'mixed' : 'history') : 'formula' };
+}
+
+export function getDurationEstimateSourceLabel(source: DurationEstimate['source']): string {
+  if (source === 'history') return t("Según tu historial");
+  if (source === 'mixed') return t("Historial, series y descansos");
+  return t("Según series y descansos");
 }
 
 /**

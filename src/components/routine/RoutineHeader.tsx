@@ -2,7 +2,7 @@ import { t } from '../../utils/i18n';
 import React, { type ReactNode } from 'react';
 import { ArrowLeft, Clock, Edit3, FileText, Play } from 'lucide-react';
 import type { RoutineSubMode } from '../../types';
-import { formatSecondsToTime, formatWorkoutDuration } from '../../utils/timeCalculations';
+import { formatSecondsToTime, formatWorkoutDuration, getDurationEstimateSourceLabel } from '../../utils/timeCalculations';
 import { useRoutineHeader } from '../../hooks/routine/useRoutineHeader';
 
 type RoutineFieldProps = {
@@ -30,12 +30,12 @@ export const RoutineHeader: React.FC<RoutineHeaderProps> = ({
   const {
     routine,
     session,
-    totalWorkoutSeconds,
+    durationEstimate,
     allExercisesCompleted,
     onBack,
     onModeChange,
   } = useRoutineHeader();
-  if (!routine) return null;
+  if (!routine || !durationEstimate) return null;
 
   return (
   <>
@@ -163,13 +163,15 @@ export const RoutineHeader: React.FC<RoutineHeaderProps> = ({
             <span className="text-[10px] font-extrabold text-[#A1A1AA] uppercase tracking-wider">
               {t("Tiempo Estimado")}
             </span>
-            <div className="flex items-center gap-1.5 text-white font-black font-mono text-lg sm:text-xl">
-              <Clock className="w-5 h-5 text-[#00FF87]" />
-              <span>~{formatSecondsToTime(totalWorkoutSeconds)}</span>
+            <div className="flex flex-col items-end">
+              <div className="flex items-center gap-1.5 text-white font-black font-mono text-lg sm:text-xl">
+                <Clock className="w-5 h-5 text-[#00FF87]" />
+                <span>~{formatSecondsToTime(durationEstimate.seconds)}</span>
+              </div>
+              <span className="text-[10px] text-right text-zinc-400">
+                {getDurationEstimateSourceLabel(durationEstimate.source)}
+              </span>
             </div>
-            <span className="text-[10px] text-zinc-500 hidden sm:block">
-              {t("(series + descansos)")}
-            </span>
           </div>
         </div>
 

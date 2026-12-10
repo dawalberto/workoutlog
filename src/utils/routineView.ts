@@ -40,11 +40,17 @@ export function findActiveRoutineExerciseId(
 ): string {
   if (routine.exercises.length === 0) return '';
 
-  if (activeRestTimer?.routineId === routine.id && activeRestTimer.exerciseName) {
-    const match = routine.exercises.find(
-      (exercise) => exercise.name.trim().toLowerCase() === activeRestTimer.exerciseName?.trim().toLowerCase(),
-    );
-    if (match) return match.id;
+  if (activeRestTimer?.routineId === routine.id) {
+    if (activeRestTimer.exerciseId !== undefined) {
+      const match = routine.exercises.find((exercise) => exercise.id === activeRestTimer.exerciseId);
+      if (match) return match.id;
+    } else {
+      const name = activeRestTimer.exerciseName?.trim().toLowerCase();
+      if (name) {
+        const matches = routine.exercises.filter((exercise) => exercise.name.trim().toLowerCase() === name);
+        if (matches.length === 1) return matches[0].id;
+      }
+    }
   }
 
   if (session?.completedSetIds && session.completedSetIds.length > 0) {
