@@ -10,7 +10,7 @@ import { GlobalOverlays } from './components/GlobalOverlays';
 import { LocalCleanupPendingScreen } from './components/LocalCleanupPendingScreen';
 import { useAppBootstrap } from './hooks/useAppBootstrap';
 import { useAppStore } from './store/appStore';
-import { selectIsInitialSyncSettled, selectIsStorageReady } from './store/selectors';
+import { selectHasStorageHydrationFailed, selectIsInitialSyncSettled, selectIsStorageReady } from './store/selectors';
 
 export default function App() {
   useAppBootstrap();
@@ -22,6 +22,7 @@ export default function App() {
   const isLoading = useAppStore((state) => state.isLoading);
   const isSignedIn = useAppStore((state) => Boolean(state.user?.id));
   const isStorageLoaded = useAppStore(selectIsStorageReady);
+  const storageFailed = useAppStore(selectHasStorageHydrationFailed);
   const isSigningIn = useAppStore((state) => state.isSigningIn);
   const isSigningOut = useAppStore((state) => state.isSigningOut);
   const isSignOutConfirmOpen = useAppStore((state) => state.isSignOutConfirmOpen);
@@ -35,13 +36,15 @@ export default function App() {
     isOnline &&
     (isSyncEligibilityLoading ||
       (isSyncEnabled && isOwnerHydrationComplete && !isInitialSyncSettled));
-  const isOwnerLoading = isSignedIn && (!isStorageLoaded || isAwaitingCloudData);
 
   if (cleanupPending) return <LocalCleanupPendingScreen />;
-  if (isLoading || isSigningIn || isOwnerLoading || (isSigningOut && !isSignOutConfirmOpen)) {
+  if (!isLoading && !isSigningIn && !isSigningOut && storageFailed) {
+    return <AppLoadingScreen storageFailed />;
+  }
+  if (isLoading || isSigningIn || !isStorageLoaded || isAwaitingCloudData || (isSigningOut && !isSignOutConfirmOpen)) {
     return (
       <AppLoadingScreen
-        message={isOwnerLoading || isSigningIn ? t('Cargando datos...') : undefined}
+        message={(isSignedIn && !isStorageLoaded) || isAwaitingCloudData || isSigningIn ? t('Cargando datos...') : undefined}
       />
     );
   }

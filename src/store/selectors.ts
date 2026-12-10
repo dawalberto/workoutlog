@@ -20,6 +20,10 @@ export function selectIsStorageReady(state: AppState): boolean {
     state.hydratedScopeKey === expectedScopeKey;
 }
 
+export function selectHasStorageHydrationFailed(state: AppState): boolean {
+  return state.storageHydrationFailed && state.activeScopeKey === getStorageScopeKey(state.user?.id);
+}
+
 export function selectIsInitialSyncSettled(state: AppState): boolean {
   const ownerId = state.user?.id;
   return Boolean(ownerId) && state.initialSyncSettledOwnerId === ownerId;
