@@ -55,4 +55,5 @@ Users currently have no quick way to share an individual routine outside Workout
 ### Follow-up progress
 
 - Moved the share formatter into `src/utils/routineShare.ts` so set weights and repetitions can be verified as pure formatting behavior.
-- Next: run CI and publish the follow-up.
+- The first follow-up CI run passed the focused formatter tests and found that `displayedWeightUnit` exposed a broader `string` type than its actual preference value. Narrowing its return type to `WeightUnit` before rerunning CI.
+- Next: confirm all checks and publish the follow-up.

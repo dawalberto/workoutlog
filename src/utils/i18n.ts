@@ -1,6 +1,6 @@
 import { appStore } from '../store/appStore';
 import translations from '../data/translations.json';
-import type { Language } from './preferences';
+import type { Language, WeightUnit } from './preferences';
 
 export function t(message: string, ...values: unknown[]): string {
   const { language, weightUnit } = appStore.getState();
@@ -15,7 +15,7 @@ export function t(message: string, ...values: unknown[]): string {
     .replace(/\{(\d+)\}/g, (match, index: string) => Number(index) < values.length ? String(values[Number(index)]) : match);
 }
 
-export function displayedWeightUnit(): string {
+export function displayedWeightUnit(): WeightUnit {
   return appStore.getState().weightUnit;
 }
 
