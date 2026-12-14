@@ -32,14 +32,15 @@ Users currently have no quick way to share an individual routine outside Workout
 - Modern Web Guidance search was attempted; the CLI could not run because the environment provides Node 20.9.0 while the CLI requires Node 22 or newer.
 - `git diff --check`: passed.
 - `python3 -m json.tool src/data/translations.json`: passed.
-- `pnpm lint`: blocked because this environment has Node 20.9.0 / pnpm 8.15.1 and no `node_modules`; TypeScript 7 options and Vite type declarations are unavailable.
-- `pnpm build`: blocked because dependencies are not installed (`@tailwindcss/vite` is missing).
-- `pnpm install --frozen-lockfile`: could not run because the available pnpm 8.15.1 rejects this repository's workspace configuration; the project requires pnpm 10.25.0.
-- No tests were added or run.
+- The first GitHub CI attempt found stale full-markup snapshots after the header change. Replaced those broad snapshots with focused assertions for the edit fields, active-workout progress, and share button.
+- GitHub Actions run 122: `pnpm test`, `pnpm lint`, and `pnpm build` passed on Node 24 / pnpm 10.25.0. The Edge Function job also passed; the database job is still running.
+- GitHub Pages pull-request build run 95 passed before the test-only adjustment.
+- Local `pnpm lint` and `pnpm build` remain unavailable because this environment has Node 20.9.0 / pnpm 8.15.1 and no `node_modules`.
 
 ## Progress and next step
 
 - Confirmed routine content is available in `useRoutineHeader`, the shared toast uses the existing Zustand `notify` action, and the feature needs no storage or sync changes.
 - Implemented clipboard sharing from both routine modes. The copied text compacts equal repetitions (for example `3×5 · descanso 2 min`), lists differing repetitions/rest values, and marks optional exercises.
 - Added Spanish UI strings to the English, Chinese, Hindi, and French dictionaries.
-- Next: review the changes in the app with the project Node 24 / pnpm 10 toolchain.
+- Updated routine view characterization coverage to check meaningful markup without snapshots of the entire page.
+- Next: confirm all GitHub Actions checks, merge the release PR, and verify the Pages deployment.
