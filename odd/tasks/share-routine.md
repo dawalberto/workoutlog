@@ -11,7 +11,7 @@ Users currently have no quick way to share an individual routine outside Workout
 ## Scope and constraints
 
 - Add a share button to the routine header that copies the routine name and exercise prescriptions to the clipboard.
-- Keep the summary concise and Spanish, including sets, repetitions, and rest while handling different set configurations.
+- Keep the summary concise and Spanish, including sets, repetitions, weights in the configured unit, and rest while handling different set configurations.
 - Confirm success or failure through the existing toast feedback.
 - Do not add dependencies, persisted data, or backend changes.
 
@@ -25,6 +25,7 @@ Users currently have no quick way to share an individual routine outside Workout
 
 - A user can copy the currently viewed routine with one tap.
 - The copied text names the routine and each exercise, showing set/repetition counts and rest compactly.
+- Exercise weights appear in the unit selected in Settings, including separate values when set weights differ.
 - Clipboard failures receive Spanish feedback; routine data remains unchanged.
 
 ## Verification evidence
@@ -44,3 +45,14 @@ Users currently have no quick way to share an individual routine outside Workout
 - Added Spanish UI strings to the English, Chinese, Hindi, and French dictionaries.
 - Updated routine view characterization coverage to check meaningful markup without snapshots of the entire page.
 - Next: confirm all GitHub Actions checks, merge the release PR, and verify the Pages deployment.
+
+## Follow-up: include set weights
+
+- [x] `weight-format`: Include each exercise's weight values and the unit selected in Settings in the copied summary.
+- [x] `weight-tests`: Cover matching and varied set weights, decimal formatting, and both supported units.
+- [ ] `weight-verify`: Run the focused test, lint, and build checks; publish the correction.
+
+### Follow-up progress
+
+- Moved the share formatter into `src/utils/routineShare.ts` so set weights and repetitions can be verified as pure formatting behavior.
+- Next: run CI and publish the follow-up.
