@@ -1,6 +1,6 @@
 import { t } from '../../utils/i18n';
 import React, { type ReactNode } from 'react';
-import { ArrowLeft, Clock, Edit3, FileText, Play } from 'lucide-react';
+import { ArrowLeft, Clock, Edit3, FileText, Play, Share2 } from 'lucide-react';
 import type { RoutineSubMode } from '../../types';
 import { formatSecondsToTime, formatWorkoutDuration, getDurationEstimateSourceLabel } from '../../utils/timeCalculations';
 import { useRoutineHeader } from '../../hooks/routine/useRoutineHeader';
@@ -34,6 +34,7 @@ export const RoutineHeader: React.FC<RoutineHeaderProps> = ({
     allExercisesCompleted,
     onBack,
     onModeChange,
+    onShare,
   } = useRoutineHeader();
   if (!routine || !durationEstimate) return null;
 
@@ -158,20 +159,31 @@ export const RoutineHeader: React.FC<RoutineHeaderProps> = ({
             </div>
           </div>
 
-          {/* Estimated Workout Duration Badge */}
-          <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center p-3 sm:p-4 rounded-xl bg-zinc-900 border border-white/10 shrink-0 w-full sm:w-auto shadow-inner">
-            <span className="text-[10px] font-extrabold text-[#A1A1AA] uppercase tracking-wider">
-              {t("Tiempo Estimado")}
-            </span>
-            <div className="flex flex-col items-end">
-              <div className="flex items-center gap-1.5 text-white font-black font-mono text-lg sm:text-xl">
-                <Clock className="w-5 h-5 text-[#00FF87]" />
-                <span>~{formatSecondsToTime(durationEstimate.seconds)}</span>
-              </div>
-              <span className="text-[10px] text-right text-zinc-400">
-                {getDurationEstimateSourceLabel(durationEstimate.source)}
+          <div className="flex flex-col gap-2 shrink-0 w-full sm:w-auto">
+            {/* Estimated Workout Duration Badge */}
+            <div className="flex items-center justify-between sm:justify-center gap-4 p-3 sm:p-4 rounded-xl bg-zinc-900 border border-white/10 shadow-inner">
+              <span className="text-[10px] font-extrabold text-[#A1A1AA] uppercase tracking-wider">
+                {t("Tiempo Estimado")}
               </span>
+              <div className="flex flex-col items-end">
+                <div className="flex items-center gap-1.5 text-white font-black font-mono text-lg sm:text-xl">
+                  <Clock className="w-5 h-5 text-[#00FF87]" />
+                  <span>~{formatSecondsToTime(durationEstimate.seconds)}</span>
+                </div>
+                <span className="text-[10px] text-right text-zinc-400">
+                  {getDurationEstimateSourceLabel(durationEstimate.source)}
+                </span>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => void onShare()}
+              aria-label={t("Copiar rutina al portapapeles")}
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-xl bg-zinc-900 border border-white/10 text-zinc-200 hover:text-white hover:border-[#00FF87]/40 transition-all active:scale-[0.97]"
+            >
+              <Share2 className="w-4 h-4 text-[#00FF87]" />
+              <span className="text-xs font-bold">{t("Compartir rutina")}</span>
+            </button>
           </div>
         </div>
 

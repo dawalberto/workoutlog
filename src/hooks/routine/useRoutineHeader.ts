@@ -4,6 +4,33 @@ import { useAppStore } from '../../store/appStore';
 import { selectActiveRoutine } from '../../store/selectors';
 import { getRoutineDurationEstimate } from '../../utils/timeCalculations';
 import { getRoutineViewProgress } from '../../utils/routineView';
+import { t } from '../../utils/i18n';
+import type { Exercise } from '../../types';
+
+function formatRest(seconds: number): string {
+  return seconds >= 60 && seconds % 60 === 0
+    ? `${seconds / 60} min`
+    : `${seconds} s`;
+}
+
+function formatRoutineForSharing(name: string, exercises: Exercise[]): string {
+  const lines = exercises.map((exercise) => {
+    const setReps = exercise.sets.map((set) => String(set.reps));
+    const reps = setReps.every((value) => value === setReps[0])
+      ? setReps[0]
+      : setReps.join('/');
+    const restValues = [...new Set(exercise.sets.map((set) => Number(set.restSeconds) || 0))];
+    const rest = restValues.map(formatRest).join('/');
+    const optionalLabel = exercise.isOptional ? ' (opcional)' : '';
+    const prescription = exercise.sets.length > 0
+      ? `${exercise.sets.length}×${reps}${rest ? ` · descanso ${rest}` : ''}`
+      : 'sin series configuradas';
+
+    return `• ${exercise.name}${optionalLabel}: ${prescription}`;
+  });
+
+  return [name, ...lines].join('\n');
+}
 
 export function useRoutineHeader() {
   const routine = useAppStore(selectActiveRoutine);
@@ -14,6 +41,7 @@ export function useRoutineHeader() {
   );
   const closeRoutine = useAppStore((state) => state.closeRoutine);
   const selectRoutine = useAppStore((state) => state.selectRoutine);
+  const notify = useAppStore((state) => state.notify);
   const progress = routine
     ? getRoutineViewProgress(routine, session?.completedSetIds)
     : null;
@@ -25,6 +53,19 @@ export function useRoutineHeader() {
   const onModeChange = (mode: 'edit' | 'execute') => {
     if (routine) selectRoutine(routine.id, mode);
   };
+  const onShare = async () => {
+    if (!routine) return;
+
+    try {
+      await navigator.clipboard.writeText(formatRoutineForSharing(
+        routine.name || t('Rutina sin nombre'),
+        routine.exercises,
+      ));
+      notify(t('Rutina copiada al portapapeles'));
+    } catch {
+      notify(t('No se pudo copiar la rutina'));
+    }
+  };
 
   return {
     routine,
@@ -33,5 +74,6 @@ export function useRoutineHeader() {
     allExercisesCompleted: progress?.allExercisesCompleted ?? false,
     onBack,
     onModeChange,
+    onShare,
   };
 }
