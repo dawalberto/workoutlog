@@ -50,10 +50,11 @@ Users currently have no quick way to share an individual routine outside Workout
 
 - [x] `weight-format`: Include each exercise's weight values and the unit selected in Settings in the copied summary.
 - [x] `weight-tests`: Cover matching and varied set weights, decimal formatting, and both supported units.
-- [ ] `weight-verify`: Run the focused test, lint, and build checks; publish the correction.
+- [x] `weight-verify`: Run the focused test, lint, and build checks; publish the correction.
 
 ### Follow-up progress
 
 - Moved the share formatter into `src/utils/routineShare.ts` so set weights and repetitions can be verified as pure formatting behavior.
 - The first follow-up CI run passed the focused formatter tests and found that `displayedWeightUnit` exposed a broader `string` type than its actual preference value. Narrowing its return type to `WeightUnit` before rerunning CI.
-- Next: confirm all checks and publish the follow-up.
+- GitHub Actions run 131 passed `pnpm test`, `pnpm lint`, `pnpm build`, database checks, and Edge Function checks; GitHub Pages pull-request build run 100 passed.
+- Next: merge PR #21 and confirm the production Pages deployment.
