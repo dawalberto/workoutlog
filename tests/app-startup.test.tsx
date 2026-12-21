@@ -19,11 +19,11 @@ describe('startup screen', () => {
     useCurrentStateAsServerSnapshot();
 
     const preboot = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-    const beforeReact = preboot.match(/<path d="([^"]+)"/)?.[1];
-    expect(beforeReact).toBeTruthy();
+    expect(preboot).toContain('class="repnami-startup-icon" src="startup-logo.svg"');
     expect(preboot).toMatch(/html, body.*background-color: #0d0d0d/);
     const loading = renderApp();
-    expect(loading).toContain(beforeReact);
+    expect(loading).toContain(`src="${import.meta.env.BASE_URL}startup-logo.svg"`);
+    expect(loading.match(/class="repnami-startup-icon"/g)).toHaveLength(1);
     expect(loading).toContain('Iniciando RepNami...');
     expect(loading).not.toContain('animate-');
     expect(loading).not.toContain('Application shell');
